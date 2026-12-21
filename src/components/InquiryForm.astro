@@ -75,15 +75,130 @@ const accessKey = import.meta.env.PUBLIC_WEB3FORMS_KEY;
   </form>
 )}
 
+{accessKey && (
+  /* Shown in place of the form once a request has gone through. The script fills in the details. */
+  <div data-sent hidden class="scroll-mt-24 rounded-xl bg-paper p-5 text-left shadow-soft sm:p-8">
+    <svg class="sent-tick h-14 w-14 text-green" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+      <defs>
+        {/* Same wobbly pen line as the puppy. */}
+        <filter id="tick-pen" x="-10%" y="-10%" width="120%" height="120%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="2" seed="7" result="n" />
+          <feDisplacementMap in="SourceGraphic" in2="n" scale="3" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+      </defs>
+      <path
+        d="M10 35C16 39 21 44 26 51C33 36 42 23 55 11"
+        pathLength="1"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="5.5"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        filter="url(#tick-pen)"
+      />
+    </svg>
+
+    <h4 data-sent-title tabindex="-1" class="mt-4 font-heading text-[1.75rem] leading-[1.2] font-semibold">
+      Thank you. I’ve got your request.
+    </h4>
+    <p class="mt-3 max-w-[34rem]">
+      I’ll check my calendar and email you at <strong data-sent-email class="[overflow-wrap:anywhere]"></strong> to confirm.
+      Nothing is booked until I do.
+    </p>
+
+    <dl data-sent-details class="mt-6 grid gap-x-6 gap-y-1 border-t-2 border-brown/10 pt-5 sm:grid-cols-[auto_1fr]"></dl>
+
+    <p class="mt-6 text-brown-soft">
+      If that email address isn’t right, please call me at{' '}
+      <a href={`tel:${site.phoneLink}`} class="whitespace-nowrap">{site.phoneDisplay}</a>.
+    </p>
+    <button type="button" data-sent-again class="btn btn-ghost mt-6 w-full sm:w-auto">Send another request</button>
+  </div>
+)}
+
+<style>
+  /* The tick draws itself once, in answer to the request going through. */
+  @media (prefers-reduced-motion: no-preference) {
+    [data-sent]:not([hidden]) .sent-tick path {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      animation: draw-tick 650ms 150ms cubic-bezier(0.3, 0, 0.2, 1) forwards;
+    }
+  }
+  @keyframes draw-tick {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+</style>
+
 <script>
   // Send without leaving the page. Without JavaScript the form still posts
   // normally and Web3Forms shows its own thank-you page.
   const form = document.getElementById('inquiry-form') as HTMLFormElement | null;
+  const sent = document.querySelector<HTMLElement>('[data-sent]');
+
+  /** "2027-01-04" → "Monday, January 4" */
+  function niceDate(value: string) {
+    const date = new Date(`${value}T12:00:00Z`);
+    return date.toLocaleDateString('en-CA', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
+  }
+
+  /** Swap the form for the thank-you note, showing what was sent. */
+  function showSent(data: FormData) {
+    if (!form || !sent) return;
+    const text = (name: string) => String(data.get(name) ?? '').trim();
+    const firstName = text('name').split(/\s+/)[0];
+
+    sent.querySelector('[data-sent-title]')!.textContent = firstName
+      ? `Thank you, ${firstName}. I’ve got your request.`
+      : 'Thank you. I’ve got your request.';
+    sent.querySelector('[data-sent-email]')!.textContent = text('email');
+
+    const start = text('start_date');
+    const end = text('end_date');
+    let dates = '';
+    if (start && end && end !== start) dates = `${niceDate(start)} to ${niceDate(end)}`;
+    else if (start) dates = niceDate(start);
+
+    const details = sent.querySelector('[data-sent-details]')!;
+    details.replaceChildren();
+    for (const [label, value] of [
+      ['Service', text('service')],
+      ['Dates', dates],
+      ['Your dog', text('dog')],
+    ]) {
+      if (!value) continue;
+      const dt = document.createElement('dt');
+      dt.className = 'font-semibold';
+      dt.textContent = label;
+      const dd = document.createElement('dd');
+      dd.className = 'mb-2 sm:mb-0';
+      dd.textContent = value; // visitors' own words: text only, never HTML
+      details.append(dt, dd);
+    }
+
+    form.hidden = true;
+    sent.hidden = false;
+    // Tell the puppy, and move focus so screen readers read the note out.
+    sent.dispatchEvent(new CustomEvent('booking-sent', { bubbles: true }));
+    sent.scrollIntoView({ block: 'start' });
+    sent.querySelector<HTMLElement>('[data-sent-title]')!.focus({ preventScroll: true });
+  }
+
+  sent?.querySelector('[data-sent-again]')?.addEventListener('click', () => {
+    if (!form) return;
+    sent.hidden = true;
+    form.hidden = false;
+    sent.dispatchEvent(new CustomEvent('booking-again', { bubbles: true }));
+    form.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
+  });
 
   form?.addEventListener('submit', async (event) => {
     event.preventDefault();
     const button = form.querySelector('button[type="submit"]') as HTMLButtonElement;
     const result = form.querySelector('[data-result]') as HTMLElement;
+    const data = new FormData(form);
 
     button.disabled = true;
     button.textContent = 'Sending…';
@@ -93,17 +208,16 @@ const accessKey = import.meta.env.PUBLIC_WEB3FORMS_KEY;
       const response = await fetch(form.action, {
         method: 'POST',
         headers: { Accept: 'application/json' },
-        body: new FormData(form),
+        body: data,
       });
-      const data = await response.json();
-      if (!data.success) throw new Error(data.message);
+      const reply = await response.json();
+      if (!reply.success) throw new Error(reply.message);
+      showSent(data);
       form.reset();
-      result.className = 'font-semibold text-green';
-      result.textContent = "Thank you! Your request was sent. You'll get an email reply soon to confirm your dates.";
     } catch (error) {
       console.error(error);
       result.className = 'font-semibold text-rose';
-      result.textContent = "Sorry, that didn't send. Please try again, or call or email instead.";
+      result.textContent = "Your request didn't send. Please try again, or call or email me instead.";
     } finally {
       button.disabled = false;
       button.textContent = 'Send booking request';

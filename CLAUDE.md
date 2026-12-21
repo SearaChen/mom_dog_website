@@ -63,7 +63,7 @@ Mistakes fail safe: a boarding event with neither the colour nor the word, or a 
 
 ## Booking request form
 
-`InquiryForm.astro` posts to Web3Forms, which emails the submission to the Gmail address the access key was created with. It works without JavaScript (plain form post) and is enhanced with `fetch` to show the result inline. It includes a hidden `botcheck` honeypot. If the key is missing, it shows the example form instead (see **Placeholder content**).
+`InquiryForm.astro` posts to Web3Forms, which emails the submission to the Gmail address the access key was created with. It works without JavaScript (plain form post) and is enhanced with `fetch`: once a request goes through, the form box turns into a thank-you note (a drawn tick, what they sent, the email Weiping will reply to) and the puppy closes its eyes happily (a `booking-sent` event the puppy listens for). Errors show inline under the button. It includes a hidden `botcheck` honeypot. If the key is missing, it shows the example form instead (see **Placeholder content**).
 
 ## Configuration
 
