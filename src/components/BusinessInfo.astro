@@ -1,0 +1,45 @@
+---
+// Business details for search engines (schema.org "LocalBusiness" in JSON-LD).
+// Visitors never see this. It helps Google show Mama Paws with its phone number
+// and town, and match it to searches like "dog boarding Milton".
+// Everything comes from src/site.ts, except the list of services below:
+// keep it in step with the services in Services.astro.
+import { getImage } from 'astro:assets';
+import { site } from '../site';
+import weiping from '../assets/photos/weiping-hugging-doodles.jpg';
+
+const services = ['Dog boarding', 'Doggy daycare', 'House sitting', 'Drop-in visits', 'Dog walking'];
+
+// Search engines need full web addresses. Locally there's no site address, so leave them out.
+const home = Astro.site ? new URL(import.meta.env.BASE_URL.replace(/\/?$/, '/'), Astro.site).href : undefined;
+const photo = await getImage({ src: weiping, width: 1200, format: 'jpg' });
+const image = Astro.site ? new URL(photo.src, Astro.site).href : undefined;
+
+const business = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: site.name,
+  description: site.description,
+  url: home,
+  image,
+  telephone: site.phoneLink,
+  // Left out while the email in site.ts is still a placeholder.
+  email: site.email.endsWith('@example.com') ? undefined : site.email,
+  founder: { '@type': 'Person', name: site.ownerName },
+  // Town only: no street address, because it's the family's home.
+  address: {
+    '@type': 'PostalAddress',
+    addressLocality: site.address.town,
+    addressRegion: site.address.province,
+    addressCountry: site.address.country,
+  },
+  areaServed: { '@type': 'City', name: site.town },
+  makesOffer: services.map((name) => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name } })),
+  sameAs: [site.roverUrl],
+};
+
+// "<" is escaped so nothing in the text can close the script tag early.
+const json = JSON.stringify(business).replace(/</g, '\\u003c');
+---
+
+<script type="application/ld+json" set:html={json} />

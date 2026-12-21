@@ -2,9 +2,21 @@
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import BusinessInfo from '../components/BusinessInfo.astro';
+import { getImage } from 'astro:assets';
 import { site } from '../site';
+import { homeUrl, fullUrl } from '../lib/urls';
+import previewPhoto from '../assets/photos/weiping-hugging-doodles.jpg';
 
 const favicon = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`;
+const title = `${site.name} | ${site.tagline}`;
+
+// For link previews (Facebook, WhatsApp, iMessage...): the photo of Weiping with
+// the doodles, cropped square. All our photos are tall, and a wide crop would cut
+// the dogs out; these apps show square pictures well.
+const home = homeUrl(Astro.site);
+const preview = await getImage({ src: previewPhoto, width: 1200, height: 1200, fit: 'cover', format: 'jpg' });
+const previewUrl = fullUrl(preview.src, Astro.site);
 ---
 
 <!doctype html>
@@ -12,9 +24,29 @@ const favicon = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`;
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{site.name} | {site.tagline}</title>
+    <title>{title}</title>
     <meta name="description" content={site.description} />
     <link rel="icon" href={favicon} type="image/svg+xml" />
+    {
+      /* These need full web addresses, so they're only added when GitHub builds the site. */
+      home && previewUrl && (
+        <>
+          <link rel="canonical" href={home} />
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content={site.name} />
+          <meta property="og:locale" content="en_CA" />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={site.description} />
+          <meta property="og:url" content={home} />
+          <meta property="og:image" content={previewUrl} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="1200" />
+          <meta property="og:image:alt" content={`${site.ownerName} smiling with a fluffy black and white dog in her arms`} />
+          <meta name="twitter:card" content="summary" />
+        </>
+      )
+    }
+    <BusinessInfo />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

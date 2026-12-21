@@ -33,8 +33,9 @@ npm run build    # static output in dist/
 
 - `src/site.ts`: business details (name, owner, town, phone, email, time zone, price sheet ID) and the nav list. Change details here, not in components.
 - `src/pages/index.astro`: the page, which just lists the section components in order.
-- `src/layouts/BaseLayout.astro`: `<head>`, fonts, skip link, header and footer.
-- `src/components/`: `Hero`, `About`, `Services`, `Prices`, `Reviews`, `GoodToKnow`, `Booking` (which uses `AvailabilityCalendar` and `InquiryForm`), plus `Section` (shared wrapper with id, heading and intro) `Snapshot` (a photo shown as a print with a caption), `Paw` (small paw-print decoration) and `Puppy` (the drawn puppy peeking over a box; colours `fur` and `fur-dark` in the theme). Short editable lists (service descriptions, guest photos, booking steps) are plain arrays at the top of each component.
+- `src/pages/sitemap.xml.ts` and `src/pages/robots.txt.ts`: tiny generated files for search engines (no sitemap package needed for one page).
+- `src/layouts/BaseLayout.astro`: `<head>` (title, description, canonical link and link-preview tags), fonts, skip link, header and footer. The preview photo is cropped square because all the photos are tall. Canonical, preview tags and sitemap entries need full addresses, so they only appear in GitHub builds (`SITE_URL` set); `src/lib/urls.ts` builds those addresses.
+- `src/components/`: `Hero`, `About`, `Services`, `Prices`, `Reviews`, `GoodToKnow`, `Booking` (which uses `AvailabilityCalendar` and `InquiryForm`), plus `Section` (shared wrapper with id, heading and intro) `Snapshot` (a photo shown as a print with a caption), `Paw` (small paw-print decoration) and `Puppy` (the drawn puppy peeking over a box; colours `fur` and `fur-dark` in the theme). `BusinessInfo` holds the hidden business details for search engines (schema.org JSON-LD, read from `site.ts`); its short list of services should match `Services.astro`. Short editable lists (service descriptions, guest photos, booking steps) are plain arrays at the top of each component.
 - `src/assets/photos/`: photos from Weiping's Rover profile, resized and compressed at build time by Astro.
 - `src/lib/bookedDays.ts`: fetches the availability calendar and works out how busy each day is (see **Availability calendar**).
 - `src/lib/csv.ts`: tiny CSV parser and `priceRows()` for the price sheet.
@@ -74,7 +75,7 @@ Three `PUBLIC_` env vars (see `.env.example`): `PUBLIC_GOOGLE_CALENDAR_ID`, `PUB
 
 ## Placeholder content
 
-Still placeholders: phone and email. They're marked with `TODO` comments, so search for `TODO` in `src/` to find them.
+Phone and email are real now. Anything still to check is marked with `TODO` comments, so search for `TODO` in `src/` to find it.
 
 Until the keys in **Configuration** are set, the booking section shows an example calendar and an example form (`src/components/preview/`), each clearly labelled "Example only". The example form sends nothing. They disappear by themselves once the keys are set. To remove them for good: delete `src/components/preview/`, then delete the two lines marked `EXAMPLE` in `AvailabilityCalendar.astro` and the two in `InquiryForm.astro`.
 

@@ -1,15 +1,19 @@
 // Business details used across the site. Edit them here, in one place.
 export const site = {
   name: 'Mama Paws',
-  tagline: "Your dog's home away from home",
+  // Shown in the browser tab and as the headline in Google results.
+  tagline: 'Family-home dog boarding in Milton, Ontario',
   description:
     "Family-home dog boarding, daycare and drop-in visits in Milton, Ontario. One family's dogs at a time.",
   ownerName: 'Weiping',
   partnerName: 'Kevin',
   town: 'Milton, Ontario',
-  phoneDisplay: '(555) 555-5555', // TODO: real phone number
-  phoneLink: '+15555555555', // TODO: same number, digits only
-  email: 'hello@example.com', // TODO: real email
+  // The same town again, split up the way Google wants it (used in the page's
+  // hidden business details for search engines, see BusinessInfo.astro).
+  address: { town: 'Milton', province: 'ON', country: 'CA' },
+  phoneDisplay: '(647) 522-6803',
+  phoneLink: '+16475226803', // same number, digits only
+  email: 'hello@mamapaws.ca',
   // Time zone the booking calendar is kept in, so days line up for every visitor.
   timeZone: 'America/Toronto',
   // ID of the Google Sheet holding the price table (the long code in the sheet's

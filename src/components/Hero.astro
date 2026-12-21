@@ -12,12 +12,15 @@ import onDeck from '../assets/photos/resting-on-deck.jpg';
 <section class="overflow-hidden pt-12 pb-20 md:pt-20 md:pb-28" aria-labelledby="hero-title">
   {/* Phones: greeting, photos, then the note. Wider screens: greeting and note on the left, photos on the right. */}
   <div class="mx-auto grid max-w-6xl gap-x-14 gap-y-10 px-5 md:grid-cols-2 md:grid-rows-[auto_1fr] lg:gap-x-20">
-    {/* The greeting, then one plain sentence so visitors know straight away this is dog care. */}
+    {/* The greeting, then one plain sentence so visitors know straight away this is dog care.
+        Both lines sit in the h1 (looking as two lines) so search engines see "dog boarding in Milton". */}
     <div class="max-w-[34rem] md:self-end">
-      <h1 id="hero-title" class="text-[3rem] font-medium italic md:text-[4.25rem]">Hi, I’m {site.ownerName}.</h1>
-      <p class="mt-4 font-heading text-[1.5rem] leading-snug md:text-[1.75rem]">
-        I look after dogs in {site.town.split(',')[0]}, Ontario, at our home or at yours.
-      </p>
+      <h1 id="hero-title">
+        <span class="block text-[3rem] font-medium italic md:text-[4.25rem]">Hi, I’m {site.ownerName}.</span>
+        <span class="mt-4 block text-[1.5rem] leading-snug font-normal md:text-[1.75rem]">
+          I look after dogs in {site.town}, with boarding at our home and visits at yours.
+        </span>
+      </h1>
     </div>
 
     {/* Photos overlapping like snapshots on the fridge. The small top one is hidden on narrow phones. */}
