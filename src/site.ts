@@ -1,5 +1,9 @@
 // Business details used across the site. Edit them here, in one place.
 export const site = {
+  // While this is true, visitors only see a short "opening soon" note with the
+  // phone number and email, and the full site waits at /preview/ for us to check.
+  // Change it to false (and save) to open the site to everyone.
+  comingSoon: true,
   name: 'Mama Paws',
   // Shown in the browser tab and as the headline in Google results.
   tagline: 'Family-home dog boarding in Milton, Ontario',

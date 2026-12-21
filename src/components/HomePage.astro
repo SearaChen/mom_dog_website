@@ -1,0 +1,27 @@
+---
+// The full site: every section, in page order.
+// Shown at the home page, or at /preview/ while site.comingSoon is on.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from './Hero.astro';
+import About from './About.astro';
+import Services from './Services.astro';
+import Reviews from './Reviews.astro';
+import Prices from './Prices.astro';
+import GoodToKnow from './GoodToKnow.astro';
+import Booking from './Booking.astro';
+
+interface Props {
+  noindex?: boolean; // keep search engines away (used for the /preview/ copy)
+}
+const { noindex = false } = Astro.props;
+---
+
+<BaseLayout noindex={noindex}>
+  <Hero />
+  <About />
+  <Services />
+  <Prices />
+  <Reviews />
+  <GoodToKnow />
+  <Booking />
+</BaseLayout>

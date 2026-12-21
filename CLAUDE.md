@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A single-page brochure site for a small family-home dog boarding business in Milton, Ontario, run by the repo owner's mom, Weiping (primary caregiver), with her husband Kevin helping. They host one family's dogs at a time. Services: boarding and daycare at her home; house sitting, drop-in visits and dog walking at the client's home. The business is called "Mama Paws" (domain idea: mamapaws.ca). Built with **Astro + Tailwind CSS**, output as a fully static site and hosted on GitHub Pages. There are **no backend servers**: anything dynamic happens in the visitor's browser against a third-party service (Google Calendar for availability, a Google Sheet for prices, Web3Forms for the booking form).
+A single-page brochure site for a small family-home dog boarding business in Milton, Ontario, run by the repo owner's mom, Weiping (primary caregiver), with her husband Kevin helping. They host one family's dogs at a time. Services: boarding and daycare at her home; house sitting, drop-in visits and dog walking at the client's home. The business is called "Mama Paws". We own mamapaws.ca (DNS on Cloudflare). hello@mamapaws.ca forwards to Weiping's Gmail through Cloudflare Email Routing. Built with **Astro + Tailwind CSS**, output as a fully static site and hosted on GitHub Pages. There are **no backend servers**: anything dynamic happens in the visitor's browser against a third-party service (Google Calendar for availability, a Google Sheet for prices, Web3Forms for the booking form).
 
 The page has the four sections from the owner's planning doc, **About us** (with the hero above it), **Services**, **Prices** and **Booking** (calendar + request form), plus **Reviews** and **Good to know** (which dogs she hosts, meet-and-greet, cancellation, home details). Services, prices, rules and reviews come from her Rover profile (`site.roverUrl`); if they need refreshing, re-check that profile rather than guessing. Booking works by email: the client sends a request, and Weiping confirms by email and then sends payment details. There's no online payment.
 
@@ -32,7 +32,7 @@ npm run build    # static output in dist/
 ## Structure
 
 - `src/site.ts`: business details (name, owner, town, phone, email, time zone, price sheet ID) and the nav list. Change details here, not in components.
-- `src/pages/index.astro`: the page, which just lists the section components in order.
+- `src/pages/index.astro`: the home page. It shows `HomePage` (which lists the section components in order), or `ComingSoon` while the site isn't open yet (see **Coming soon**). `src/pages/preview.astro` is the same full site at `/preview/` for checking it before launch.
 - `src/pages/sitemap.xml.ts` and `src/pages/robots.txt.ts`: tiny generated files for search engines (no sitemap package needed for one page).
 - `src/layouts/BaseLayout.astro`: `<head>` (title, description, canonical link and link-preview tags), fonts, skip link, header and footer. The preview photo is cropped square because all the photos are tall. Canonical, preview tags and sitemap entries need full addresses, so they only appear in GitHub builds (`SITE_URL` set); `src/lib/urls.ts` builds those addresses.
 - `src/components/`: `Hero`, `About`, `Services`, `Prices`, `Reviews`, `GoodToKnow`, `Booking` (which uses `AvailabilityCalendar` and `InquiryForm`), plus `Section` (shared wrapper with id, heading and intro) `Snapshot` (a photo shown as a print with a caption), `Paw` (small paw-print decoration) and `Puppy` (the drawn puppy peeking over a box; colours `fur` and `fur-dark` in the theme). `BusinessInfo` holds the hidden business details for search engines (schema.org JSON-LD, read from `site.ts`); its short list of services should match `Services.astro`. Short editable lists (service descriptions, guest photos, booking steps) are plain arrays at the top of each component.
@@ -72,6 +72,10 @@ Three `PUBLIC_` env vars (see `.env.example`): `PUBLIC_GOOGLE_CALENDAR_ID`, `PUB
 ## Deploying
 
 `.github/workflows/deploy.yml` builds and publishes on every push to `main` (Pages source must be set to "GitHub Actions"). It sets `SITE_URL` and `BASE_PATH` so the site works under `/<repo-name>/`. That means links to files in `public/` must be prefixed with `import.meta.env.BASE_URL`. In-page `#anchor` links don't need it.
+
+## Coming soon
+
+`comingSoon` in `src/site.ts` is the launch switch. While it's `true`, the home page is a short "opening soon" note from Weiping (`ComingSoon.astro`: phone, email, Rover link, one photo, no header nav), and the full site is at `/preview/`, unlinked and marked `noindex`. Set it to `false` and push to open the site to everyone; `/preview/` then redirects home. `BaseLayout` takes `header={false}` and `noindex` props for this.
 
 ## Placeholder content
 

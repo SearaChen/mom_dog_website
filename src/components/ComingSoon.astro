@@ -1,0 +1,58 @@
+---
+// What visitors see while site.comingSoon is on (see src/site.ts): a short hello
+// from Weiping with her phone number and email, so nobody leaves empty-handed.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Snapshot from './Snapshot.astro';
+import Paw from './Paw.astro';
+import { site } from '../site';
+import weiping from '../assets/photos/weiping-hugging-doodles.jpg';
+---
+
+<BaseLayout header={false}>
+  <section class="overflow-hidden py-16 md:py-24" aria-labelledby="soon-title">
+    <div class="mx-auto grid max-w-5xl items-center gap-12 px-5 md:grid-cols-[1fr_20rem] lg:gap-20">
+      <div class="max-w-[34rem]">
+        <p class="font-heading text-2xl font-semibold">{site.name}</p>
+        <h1 id="soon-title" class="mt-6">
+          <span class="block text-[3rem] font-medium italic md:text-[4rem]">Hi, I’m {site.ownerName}.</span>
+          <span class="mt-4 block text-[1.5rem] leading-snug font-normal md:text-[1.75rem]">
+            Our new website is almost ready.
+          </span>
+        </h1>
+        <div class="mt-8 space-y-5 text-[1.3125rem] leading-[1.65]">
+          <p>
+            I look after dogs in {site.town}, with boarding at our home and visits at yours.
+          </p>
+          <p>
+            Until the site is ready, please call me at{' '}
+            <a href={`tel:${site.phoneLink}`} class="whitespace-nowrap">{site.phoneDisplay}</a> or email me at{' '}
+            <a href={`mailto:${site.email}`}>{site.email}</a>. I’d love to hear about your dog.
+          </p>
+          <p>
+            You can also{' '}
+            <a href={site.roverUrl} target="_blank" rel="noopener">
+              find me on Rover<span class="sr-only"> (opens in a new tab)</span>
+            </a>.
+          </p>
+        </div>
+
+        <div class="mt-10 flex items-end gap-3 text-sand-deep">
+          <Paw size={20} class="-rotate-[20deg]" />
+          <Paw size={20} class="mb-3 rotate-[10deg]" />
+          <Paw size={20} class="-rotate-[15deg]" />
+        </div>
+      </div>
+
+      <Snapshot
+        src={weiping}
+        alt={`${site.ownerName} smiling on the couch with a fluffy black and white dog in her arms`}
+        caption="Me, with one of our guests"
+        ratio="4/5"
+        position="center 30%"
+        sizes="(min-width: 768px) 320px, 80vw"
+        eager
+        class="mx-auto w-[80%] max-w-[20rem] rotate-[2deg] md:w-full [&_figcaption]:text-right"
+      />
+    </div>
+  </section>
+</BaseLayout>

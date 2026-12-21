@@ -1,0 +1,11 @@
+---
+// /preview/: the full site, for us to check while the home page says "opening soon".
+// It isn't linked anywhere and asks search engines not to list it.
+// Once the site is open (site.comingSoon is false), it just sends people home.
+import { site } from '../site';
+import HomePage from '../components/HomePage.astro';
+
+if (!site.comingSoon) return Astro.redirect(import.meta.env.BASE_URL);
+---
+
+<HomePage noindex />
