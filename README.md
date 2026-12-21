@@ -65,7 +65,7 @@ If a boarding or daycare event has neither the word nor the yellow colour, the d
 
 ### 3. Booking request form (Web3Forms)
 
-Go to [web3forms.com](https://web3forms.com), enter the Gmail address that should receive inquiries, and copy the access key it emails you. The free plan covers 250 submissions a month.
+Go to [web3forms.com](https://web3forms.com), enter **hello@mamapaws.ca** (it forwards to your Gmail), and copy the access key it emails you. Booking requests then arrive at hello@mamapaws.ca. The free plan covers 250 submissions a month.
 
 ### 4. Add the keys to GitHub
 

@@ -81,7 +81,7 @@ Three `PUBLIC_` env vars (see `.env.example`): `PUBLIC_GOOGLE_CALENDAR_ID`, `PUB
 
 Phone and email are real now. Anything still to check is marked with `TODO` comments, so search for `TODO` in `src/` to find it.
 
-Until the keys in **Configuration** are set, the booking section shows an example calendar and an example form (`src/components/preview/`), each clearly labelled "Example only". The example form sends nothing. They disappear by themselves once the keys are set. To remove them for good: delete `src/components/preview/`, then delete the two lines marked `EXAMPLE` in `AvailabilityCalendar.astro` and the two in `InquiryForm.astro`.
+Until the keys in **Configuration** are set, the booking section shows an example calendar and an example form (`src/components/preview/`). The example calendar is labelled "Example only". The example form has no label (the owner asked for it to look like the real one), sends nothing, and says so if someone presses send. They disappear by themselves once the keys are set. To remove them for good: delete `src/components/preview/`, then delete the two lines marked `EXAMPLE` in `AvailabilityCalendar.astro` and the two in `InquiryForm.astro`.
 
 Photos come from Weiping's Rover profile and live in `src/assets/photos/`. To add or swap one, put the file there, import it in the component and pass it to `Snapshot` with a descriptive `alt` and a short caption that only describes what's in the picture.
 
