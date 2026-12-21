@@ -6,10 +6,12 @@
 //   'full': any other event that blocks the day (house sitting, a day off).
 //           Every service is taken.
 //
-// These never block a day, so the owner can keep them on the calendar as reminders:
-//   - short timed events (under 3 hours), such as a walk or a drop-in visit,
-//   - events marked "Free" in Google Calendar,
-//   - cancelled events.
+// Short timed events (under 3 hours), such as a walk or a drop-in visit, never
+// block a day, so the owner can keep them on the calendar as reminders.
+// Cancelled events are skipped too.
+//
+// Google Calendar's "Free"/"Busy" setting is deliberately not used: new all-day
+// events are "Free" by default, so honouring it would hide most bookings.
 
 export type DayLevel = 'home' | 'full';
 
@@ -21,7 +23,6 @@ const SHORT_EVENT_MS = 3 * 60 * 60 * 1000;
 
 interface CalendarEvent {
   status?: string;
-  transparency?: string;
   colorId?: string;
   start: { date?: string; dateTime?: string };
   end: { date?: string; dateTime?: string };
@@ -70,7 +71,7 @@ export async function fetchBusyDays(opts: {
     timeMax: opts.to.toISOString(),
     singleEvents: 'true', // expand repeating events
     maxResults: '2500',
-    fields: 'items(status,transparency,colorId,start,end)', // never download event titles
+    fields: 'items(status,colorId,start,end)', // never download event titles
   });
   const url = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(opts.calendarId)}/events?${params}`;
 
@@ -80,7 +81,7 @@ export async function fetchBusyDays(opts: {
 
   const busy = new Map<string, DayLevel>();
   for (const event of items) {
-    if (event.status === 'cancelled' || event.transparency === 'transparent') continue;
+    if (event.status === 'cancelled') continue;
     if (isShortVisit(event)) continue;
     const level: DayLevel = event.colorId === DOG_AT_HOME_COLOR ? 'home' : 'full';
     const [first, last] = eventDays(event, opts.timeZone);

@@ -39,7 +39,7 @@ From then on, edit the sheet and the website updates on its own. Rows with an em
 ### 2. Availability calendar (Google Calendar)
 
 1. In Google Calendar, create a new calendar called **Boarding availability**. Use a separate calendar so her personal events stay private.
-2. In that calendar's settings, under **Access permissions**, tick **Make available to public**.
+2. In that calendar's settings, under **Access permissions for events**, tick **Make available to public** and set the menu next to it to **See all event details**. ("See only free/busy" hides the events from the website, so every day looks open.)
 3. Under **Integrate calendar**, copy the **Calendar ID** (ends in `@group.calendar.google.com`).
 4. In the [Google Cloud console](https://console.cloud.google.com), create a project, enable the **Google Calendar API**, and create an **API key**. Restrict the key to the Google Calendar API and to the website's address (HTTP referrers, e.g. `https://<username>.github.io/*`).
 
@@ -57,7 +57,9 @@ What the website shows:
 
 - **Yellow event:** booked for boarding, daycare and house sitting. Still open for dog walks and drop-in visits.
 - **Any other event, all day or 3 hours or longer:** booked for every service.
-- **Events shorter than 3 hours** (walks and drop-ins) don't block anything, so keep them on the calendar as reminders. Events set to "Free" don't block anything either.
+- **Events shorter than 3 hours** (walks and drop-ins) don't block anything, so keep them on the calendar as reminders.
+
+Google Calendar's "Free"/"Busy" setting on an event makes no difference to the website, so you can leave it as it is.
 
 If you forget the yellow colour, the day shows as booked for everything, so a mistake never offers a day you can't take. Event titles are never shown on the website, but the calendar is public, so keep titles simple (e.g. "Boarding – Max") with no addresses or phone numbers.
 
