@@ -1,7 +1,8 @@
 // Reads the public "Boarding availability" Google Calendar and works out how busy
 // each day is, as "YYYY-MM-DD" keys in the site's time zone:
 //
-//   'home': a dog is staying at our home (an event coloured yellow, "Banana").
+//   'home': a dog is staying at our home: the event is coloured yellow ("Banana"),
+//           or its title says boarding or daycare (see DOG_AT_HOME_WORDS).
 //           Boarding, daycare and house sitting are taken; walks and drop-ins are open.
 //   'full': any other event that blocks the day (house sitting, a day off).
 //           Every service is taken.
@@ -18,12 +19,19 @@ export type DayLevel = 'home' | 'full';
 /** Google Calendar's colour id for "Banana" (yellow): a dog staying at our home. */
 const DOG_AT_HOME_COLOR = '5';
 
+/**
+ * Words in an event title that also mean a dog is staying at our home, in any
+ * capitals: "Boarding – Max", "doggy daycare", "Day care Bella".
+ */
+const DOG_AT_HOME_WORDS = /boarding|day[\s-]*care/i;
+
 /** Timed events shorter than this are walks or drop-ins and don't block the day. */
 const SHORT_EVENT_MS = 3 * 60 * 60 * 1000;
 
 interface CalendarEvent {
   status?: string;
   colorId?: string;
+  summary?: string; // the event title
   start: { date?: string; dateTime?: string };
   end: { date?: string; dateTime?: string };
 }
@@ -71,7 +79,8 @@ export async function fetchBusyDays(opts: {
     timeMax: opts.to.toISOString(),
     singleEvents: 'true', // expand repeating events
     maxResults: '2500',
-    fields: 'items(status,colorId,start,end)', // never download event titles
+    // The title is only checked for DOG_AT_HOME_WORDS, never shown on the page.
+    fields: 'items(status,colorId,summary,start,end)',
   });
   const url = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(opts.calendarId)}/events?${params}`;
 
@@ -83,7 +92,8 @@ export async function fetchBusyDays(opts: {
   for (const event of items) {
     if (event.status === 'cancelled') continue;
     if (isShortVisit(event)) continue;
-    const level: DayLevel = event.colorId === DOG_AT_HOME_COLOR ? 'home' : 'full';
+    const dogAtHome = event.colorId === DOG_AT_HOME_COLOR || DOG_AT_HOME_WORDS.test(event.summary ?? '');
+    const level: DayLevel = dogAtHome ? 'home' : 'full';
     const [first, last] = eventDays(event, opts.timeZone);
     for (let day = first; day <= last; day = addDays(day, 1)) {
       // 'full' wins: a day with both kinds of event is fully booked.

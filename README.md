@@ -47,21 +47,21 @@ From then on, edit the sheet and the website updates on its own. Rows with an em
 
 Visitors pick a service, and the website shows which days are open for it. Add each booking to the **Boarding availability** calendar like this:
 
-| You've booked… | Add… | Colour |
-| --- | --- | --- |
-| Boarding or daycare | An all-day event (from drop-off day to pick-up day for boarding) | **Banana** (yellow) |
-| House sitting, a day off or a holiday | An all-day event | Any other colour (the default is fine) |
-| A dog walk or a drop-in visit | A normal event with its start and end time | Any |
+| You've booked… | Add… |
+| --- | --- |
+| Boarding or daycare | An all-day event with **"Boarding"** or **"Daycare"** in the title (e.g. "Boarding – Max"), from drop-off day to pick-up day for boarding. Making it **Banana** (yellow) works too. |
+| House sitting, a day off or a holiday | An all-day event with any other title (e.g. "House sitting – Lucy", "Day off") |
+| A dog walk or a drop-in visit | A normal event with its start and end time |
 
 What the website shows:
 
-- **Yellow event:** booked for boarding, daycare and house sitting. Still open for dog walks and drop-in visits.
+- **Boarding or daycare** (the title says "boarding" or "daycare", in any capitals, or the event is yellow): booked for boarding, daycare and house sitting. Still open for dog walks and drop-in visits.
 - **Any other event, all day or 3 hours or longer:** booked for every service.
 - **Events shorter than 3 hours** (walks and drop-ins) don't block anything, so keep them on the calendar as reminders.
 
 Google Calendar's "Free"/"Busy" setting on an event makes no difference to the website, so you can leave it as it is.
 
-If you forget the yellow colour, the day shows as booked for everything, so a mistake never offers a day you can't take. Event titles are never shown on the website, but the calendar is public, so keep titles simple (e.g. "Boarding – Max") with no addresses or phone numbers.
+If a boarding or daycare event has neither the word nor the yellow colour, the day shows as booked for everything, so a mistake never offers a day you can't take. Titles are never shown on the website, but the calendar is public, so keep them simple (e.g. "Boarding – Max") with no addresses or phone numbers.
 
 ### 3. Booking request form (Web3Forms)
 
