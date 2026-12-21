@@ -35,7 +35,7 @@ npm run build    # static output in dist/
 - `src/pages/index.astro`: the home page. It shows `HomePage` (which lists the section components in order), or `ComingSoon` while the site isn't open yet (see **Coming soon**). `src/pages/preview.astro` is the same full site at `/preview/` for checking it before launch.
 - `src/pages/sitemap.xml.ts` and `src/pages/robots.txt.ts`: tiny generated files for search engines (no sitemap package needed for one page).
 - `src/layouts/BaseLayout.astro`: `<head>` (title, description, canonical link and link-preview tags), fonts, skip link, header and footer. The preview photo is cropped square because all the photos are tall. Canonical, preview tags and sitemap entries need full addresses, so they only appear in GitHub builds (`SITE_URL` set); `src/lib/urls.ts` builds those addresses.
-- `src/components/`: `Hero`, `About`, `Services`, `Prices`, `Reviews`, `GoodToKnow`, `Booking` (which uses `AvailabilityCalendar` and `InquiryForm`), plus `Section` (shared wrapper with id, heading and intro) `Snapshot` (a photo shown as a print with a caption), `Paw` (small paw-print decoration) and `Puppy` (the drawn puppy peeking over a box; colours `fur` and `fur-dark` in the theme). `BusinessInfo` holds the hidden business details for search engines (schema.org JSON-LD, read from `site.ts`); its short list of services should match `Services.astro`. Short editable lists (service descriptions, guest photos, booking steps) are plain arrays at the top of each component.
+- `src/components/`: `Hero`, `About`, `Services`, `Prices`, `Reviews`, `GoodToKnow`, `Booking` (which uses `AvailabilityCalendar` and `InquiryForm`), plus `Section` (shared wrapper with id, heading and intro) `Snapshot` (a photo shown as a print with a caption), `Paw` (small paw-print decoration) and `Puppy` (the drawn puppy resting its paws on the top edge of the booking form; its eyes follow the text cursor while someone types in the form; colours `fur` and `fur-dark` in the theme). `BusinessInfo` holds the hidden business details for search engines (schema.org JSON-LD, read from `site.ts`); its short list of services should match `Services.astro`. Short editable lists (service descriptions, guest photos, booking steps) are plain arrays at the top of each component.
 - `src/assets/photos/`: photos from Weiping's Rover profile, resized and compressed at build time by Astro.
 - `src/lib/bookedDays.ts`: fetches the availability calendar and works out how busy each day is (see **Availability calendar**).
 - `src/lib/csv.ts`: tiny CSV parser and `priceRows()` for the price sheet.
@@ -63,7 +63,7 @@ Mistakes fail safe: a boarding event with neither the colour nor the word, or a 
 
 ## Booking request form
 
-`InquiryForm.astro` posts to Web3Forms, which emails the submission to the Gmail address the access key was created with. It works without JavaScript (plain form post) and is enhanced with `fetch` to show the result inline. It includes a hidden `botcheck` honeypot. If the key is missing, it shows a fallback message.
+`InquiryForm.astro` posts to Web3Forms, which emails the submission to the Gmail address the access key was created with. It works without JavaScript (plain form post) and is enhanced with `fetch` to show the result inline. It includes a hidden `botcheck` honeypot. If the key is missing, it shows the example form instead (see **Placeholder content**).
 
 ## Configuration
 

@@ -31,10 +31,12 @@ const steps = [
         or email <a href={`mailto:${site.email}?subject=Booking%20request`}>{site.email}</a>.
       </p>
     </div>
-    <div class="relative space-y-4">
+    <div class="space-y-4">
       <h3 class="text-[1.5rem]">Booking request</h3>
-      <Puppy class="right-5 top-[-0.875rem] w-[120px] sm:right-12 sm:top-[-1.8rem] sm:w-[150px]" />
-      <InquiryForm />
+      <div class="relative">
+        <Puppy class="right-6 bottom-[calc(100%-4px)] w-[120px] sm:right-12 sm:w-[160px]" />
+        <InquiryForm />
+      </div>
     </div>
   </div>
 </Section>

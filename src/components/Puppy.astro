@@ -1,7 +1,8 @@
 ---
-// A little drawn puppy peeking over the top edge of a box, paws hanging over.
-// Put it inside a `relative` wrapper, just before the box. It's decoration only,
-// so screen readers skip it.
+// A little drawn puppy peeking over the top edge of a box, paws resting on it.
+// Put it inside a `relative` wrapper together with the box. While someone types in a
+// field inside that wrapper, the puppy's eyes follow the text cursor.
+// It's decoration only, so screen readers skip it.
 interface Props {
   class?: string;
 }
@@ -9,6 +10,7 @@ const { class: className } = Astro.props;
 ---
 
 <svg
+  data-puppy
   class:list={['pointer-events-none absolute z-10 h-auto', className]}
   viewBox="0 0 120 64"
   aria-hidden="true"
@@ -37,8 +39,129 @@ const { class: className } = Astro.props;
     <path d="M28 63C28 53 46 53 46 63M74 63C74 53 92 53 92 63" class="fill-paper" />
     <path d="M34 59V62M40 59V62M80 59V62M86 59V62" fill="none" />
   </g>
-  {/* eyes and nose */}
-  <circle cx="49" cy="44" r="3" class="fill-brown" />
-  <circle cx="71" cy="44" r="3" class="fill-brown" />
+  {/* eyes: the pupils move to look at whatever is being typed */}
+  <g class="fill-paper stroke-brown" stroke-width="1.6">
+    <ellipse cx="49" cy="42.5" rx="5.2" ry="5.6" />
+    <ellipse cx="71" cy="42.5" rx="5.2" ry="5.6" />
+  </g>
+  <g data-pupils class="puppy-pupils fill-brown">
+    <circle cx="49" cy="43" r="2.9" />
+    <circle cx="71" cy="43" r="2.9" />
+  </g>
+  {/* nose */}
   <ellipse cx="60" cy="52" rx="5.5" ry="4" class="fill-brown" />
 </svg>
+
+<style>
+  .puppy-pupils {
+    transition: transform 140ms ease-out;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .puppy-pupils {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  // How far the pupils can move inside the eyes, in drawing units.
+  const REACH_X = 2.2;
+  const REACH_Y = 2.4;
+  // Where the eyes are in the drawing (between the two eyes), and its width.
+  const EYES_X = 60;
+  const EYES_Y = 43;
+  const DRAWING_WIDTH = 120;
+
+  // Styles copied onto a hidden copy of the field, to find where the text cursor is.
+  const COPIED = [
+    'boxSizing', 'width', 'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth',
+    'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'fontFamily', 'fontSize',
+    'fontWeight', 'fontStyle', 'lineHeight', 'letterSpacing', 'wordSpacing', 'textIndent', 'textTransform',
+  ] as const;
+
+  type TextField = HTMLInputElement | HTMLTextAreaElement;
+
+  /** The point on screen where the text cursor is in a text field. */
+  function cursorPoint(field: TextField) {
+    const box = field.getBoundingClientRect();
+    // Email fields don't report the cursor, so assume it's at the end of the text.
+    const position = field.selectionEnd ?? field.value.length;
+
+    const copy = document.createElement('div');
+    const style = getComputedStyle(field);
+    for (const name of COPIED) copy.style[name] = style[name];
+    Object.assign(copy.style, {
+      position: 'absolute',
+      top: '0',
+      left: '-9999px',
+      visibility: 'hidden',
+      whiteSpace: field instanceof HTMLTextAreaElement ? 'pre-wrap' : 'pre',
+      overflowWrap: 'break-word',
+    });
+    copy.textContent = field.value.slice(0, position);
+    const marker = document.createElement('span');
+    marker.textContent = '|';
+    copy.append(marker);
+    document.body.append(copy);
+    const x = box.left + marker.offsetLeft - field.scrollLeft;
+    const y = box.top + marker.offsetTop + marker.offsetHeight / 2 - field.scrollTop;
+    copy.remove();
+
+    return {
+      x: Math.min(Math.max(x, box.left), box.right),
+      y: Math.min(Math.max(y, box.top), box.bottom),
+    };
+  }
+
+  function isTextField(el: Element | null): el is TextField {
+    if (el instanceof HTMLTextAreaElement) return true;
+    return el instanceof HTMLInputElement && ['text', 'email', 'tel', 'search', 'url'].includes(el.type);
+  }
+
+  for (const puppy of document.querySelectorAll<SVGSVGElement>('[data-puppy]')) {
+    const area = puppy.parentElement;
+    const pupils = puppy.querySelector<SVGGElement>('[data-pupils]');
+    if (!area || !pupils) continue;
+
+    const lookAt = (x: number, y: number) => {
+      const drawing = puppy.getBoundingClientRect();
+      const scale = drawing.width / DRAWING_WIDTH;
+      const dx = x - (drawing.left + EYES_X * scale);
+      const dy = y - (drawing.top + EYES_Y * scale);
+      // Sideways and up/down separately, so the eyes clearly sweep along a line as
+      // someone types, even in the box at the bottom of the form.
+      const limit = (n: number) => Math.min(1, Math.max(-1, n));
+      let moveX = limit(dx / 250) * REACH_X;
+      let moveY = limit(dy / 250) * REACH_Y;
+      // Keep the pupils inside the round eyes.
+      const over = Math.hypot(moveX / REACH_X, moveY / REACH_Y);
+      if (over > 1) {
+        moveX /= over;
+        moveY /= over;
+      }
+      pupils.style.transform = `translate(${moveX.toFixed(2)}px, ${moveY.toFixed(2)}px)`;
+    };
+
+    const follow = () => {
+      const field = document.activeElement;
+      if (!field || !area.contains(field)) return;
+      if (isTextField(field)) {
+        const { x, y } = cursorPoint(field);
+        lookAt(x, y);
+      } else {
+        // Dropdowns, dates and buttons: look at the middle of it.
+        const box = field.getBoundingClientRect();
+        lookAt(box.left + box.width / 2, box.top + box.height / 2);
+      }
+    };
+
+    for (const type of ['focusin', 'input', 'keyup', 'click', 'scroll']) {
+      area.addEventListener(type, follow, true);
+    }
+    // When the visitor leaves the form, look straight ahead again.
+    area.addEventListener('focusout', (event) => {
+      const next = (event as FocusEvent).relatedTarget as Node | null;
+      if (!next || !area.contains(next)) pupils.style.transform = '';
+    });
+  }
+</script>

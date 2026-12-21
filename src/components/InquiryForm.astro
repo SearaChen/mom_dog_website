@@ -7,7 +7,9 @@ import FormPreview from './preview/FormPreview.astro'; // EXAMPLE: delete this l
 const accessKey = import.meta.env.PUBLIC_WEB3FORMS_KEY;
 ---
 
-{accessKey ? (
+{!accessKey && <FormPreview />} {/* EXAMPLE: delete this line to remove the example form */}
+
+{accessKey && (
   <form
     id="inquiry-form"
     action="https://api.web3forms.com/submit"
@@ -71,13 +73,6 @@ const accessKey = import.meta.env.PUBLIC_WEB3FORMS_KEY;
     <button type="submit" class="btn w-full sm:w-auto">Send booking request</button>
     <p data-result role="status" class="font-semibold"></p>
   </form>
-) : (
-  <>
-    <p class="rounded-xl bg-paper p-6 shadow-soft">
-      The online booking form is coming soon. Until then, please call or email me using the details on this page.
-    </p>
-    <FormPreview /> {/* EXAMPLE: delete this line to remove the example form */}
-  </>
 )}
 
 <script>
