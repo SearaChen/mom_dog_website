@@ -1,12 +1,28 @@
-// Reads the public "Boarding availability" Google Calendar and returns the
-// days that have any event on them, as "YYYY-MM-DD" strings in the site's time zone.
+// Reads the public "Boarding availability" Google Calendar and works out how busy
+// each day is, as "YYYY-MM-DD" keys in the site's time zone:
 //
-// Events marked "Free" in Google Calendar (transparency) are ignored, so the
-// owner can keep notes on the calendar without blocking a day.
+//   'home': a dog is staying at our home (an event coloured yellow, "Banana").
+//           Boarding, daycare and house sitting are taken; walks and drop-ins are open.
+//   'full': any other event that blocks the day (house sitting, a day off).
+//           Every service is taken.
+//
+// These never block a day, so the owner can keep them on the calendar as reminders:
+//   - short timed events (under 3 hours), such as a walk or a drop-in visit,
+//   - events marked "Free" in Google Calendar,
+//   - cancelled events.
+
+export type DayLevel = 'home' | 'full';
+
+/** Google Calendar's colour id for "Banana" (yellow): a dog staying at our home. */
+const DOG_AT_HOME_COLOR = '5';
+
+/** Timed events shorter than this are walks or drop-ins and don't block the day. */
+const SHORT_EVENT_MS = 3 * 60 * 60 * 1000;
 
 interface CalendarEvent {
   status?: string;
   transparency?: string;
+  colorId?: string;
   start: { date?: string; dateTime?: string };
   end: { date?: string; dateTime?: string };
 }
@@ -35,20 +51,26 @@ function eventDays(event: CalendarEvent, timeZone: string): [string, string] {
   return [dayKey(start, timeZone), dayKey(end, timeZone)];
 }
 
-export async function fetchBookedDays(opts: {
+/** A walk or drop-in: a timed event under 3 hours. All-day events always count. */
+function isShortVisit(event: CalendarEvent): boolean {
+  if (!event.start.dateTime || !event.end.dateTime) return false;
+  return new Date(event.end.dateTime).getTime() - new Date(event.start.dateTime).getTime() < SHORT_EVENT_MS;
+}
+
+export async function fetchBusyDays(opts: {
   calendarId: string;
   apiKey: string;
   timeZone: string;
   from: Date;
   to: Date;
-}): Promise<Set<string>> {
+}): Promise<Map<string, DayLevel>> {
   const params = new URLSearchParams({
     key: opts.apiKey,
     timeMin: opts.from.toISOString(),
     timeMax: opts.to.toISOString(),
     singleEvents: 'true', // expand repeating events
     maxResults: '2500',
-    fields: 'items(status,transparency,start,end)', // never download event titles
+    fields: 'items(status,transparency,colorId,start,end)', // never download event titles
   });
   const url = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(opts.calendarId)}/events?${params}`;
 
@@ -56,11 +78,16 @@ export async function fetchBookedDays(opts: {
   if (!response.ok) throw new Error(`Google Calendar returned ${response.status}`);
   const { items = [] } = (await response.json()) as { items?: CalendarEvent[] };
 
-  const booked = new Set<string>();
+  const busy = new Map<string, DayLevel>();
   for (const event of items) {
     if (event.status === 'cancelled' || event.transparency === 'transparent') continue;
+    if (isShortVisit(event)) continue;
+    const level: DayLevel = event.colorId === DOG_AT_HOME_COLOR ? 'home' : 'full';
     const [first, last] = eventDays(event, opts.timeZone);
-    for (let day = first; day <= last; day = addDays(day, 1)) booked.add(day);
+    for (let day = first; day <= last; day = addDays(day, 1)) {
+      // 'full' wins: a day with both kinds of event is fully booked.
+      if (busy.get(day) !== 'full') busy.set(day, level);
+    }
   }
-  return booked;
+  return busy;
 }

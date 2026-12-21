@@ -43,7 +43,23 @@ From then on, edit the sheet and the website updates on its own. Rows with an em
 3. Under **Integrate calendar**, copy the **Calendar ID** (ends in `@group.calendar.google.com`).
 4. In the [Google Cloud console](https://console.cloud.google.com), create a project, enable the **Google Calendar API**, and create an **API key**. Restrict the key to the Google Calendar API and to the website's address (HTTP referrers, e.g. `https://<username>.github.io/*`).
 
-To block out a day, add an all-day event (e.g. "Full") on that calendar. The website shows it as booked. Events set to "Free" don't block a day.
+#### Adding bookings to the calendar
+
+Visitors pick a service, and the website shows which days are open for it. Add each booking to the **Boarding availability** calendar like this:
+
+| You've booked… | Add… | Colour |
+| --- | --- | --- |
+| Boarding or daycare | An all-day event (from drop-off day to pick-up day for boarding) | **Banana** (yellow) |
+| House sitting, a day off or a holiday | An all-day event | Any other colour (the default is fine) |
+| A dog walk or a drop-in visit | A normal event with its start and end time | Any |
+
+What the website shows:
+
+- **Yellow event:** booked for boarding, daycare and house sitting. Still open for dog walks and drop-in visits.
+- **Any other event, all day or 3 hours or longer:** booked for every service.
+- **Events shorter than 3 hours** (walks and drop-ins) don't block anything, so keep them on the calendar as reminders. Events set to "Free" don't block anything either.
+
+If you forget the yellow colour, the day shows as booked for everything, so a mistake never offers a day you can't take. Event titles are never shown on the website, but the calendar is public, so keep titles simple (e.g. "Boarding – Max") with no addresses or phone numbers.
 
 ### 3. Booking request form (Web3Forms)
 

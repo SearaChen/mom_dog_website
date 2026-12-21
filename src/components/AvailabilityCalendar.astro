@@ -1,12 +1,24 @@
 ---
 // Month calendar showing open and booked days from the owner's dedicated
-// "Boarding availability" Google Calendar. Logic lives in src/lib/bookedDays.ts.
+// "Boarding availability" Google Calendar. The visitor picks a service first,
+// and each day shows as open or booked for that service.
+// Logic lives in src/lib/bookedDays.ts.
 import { site } from '../site';
 import CalendarPreview from './preview/CalendarPreview.astro'; // EXAMPLE: delete this line to remove the example calendar
 
 const calendarId = import.meta.env.PUBLIC_GOOGLE_CALENDAR_ID;
 const apiKey = import.meta.env.PUBLIC_GOOGLE_API_KEY;
 const monthsAhead = 6;
+
+// The services a visitor can check. While a dog is staying at our home, only the
+// services marked `openWhileHosting` can still be booked.
+const services = [
+  { name: 'Boarding', openWhileHosting: false },
+  { name: 'Daycare', openWhileHosting: false },
+  { name: 'House sitting', openWhileHosting: false },
+  { name: 'Dog walking', openWhileHosting: true },
+  { name: 'Drop-in visits', openWhileHosting: true },
+];
 ---
 
 {calendarId && apiKey ? (
@@ -18,7 +30,26 @@ const monthsAhead = 6;
     data-time-zone={site.timeZone}
     data-months={monthsAhead}
   >
-    <div class="flex items-center justify-between">
+    <fieldset>
+      <legend class="font-bold">What are you looking for?</legend>
+      <div class="mt-2 flex flex-wrap gap-2">
+        {services.map((service, i) => (
+          <label class="inline-flex min-h-12 cursor-pointer items-center rounded-lg border-2 border-accent px-4 text-accent-dark transition-colors hover:bg-accent/10 has-checked:bg-accent has-checked:font-bold has-checked:text-white has-focus-visible:outline-3 has-focus-visible:outline-offset-3 has-focus-visible:outline-accent">
+            <input
+              type="radio"
+              name="calendar-service"
+              value={service.name}
+              checked={i === 0}
+              data-open-while-hosting={service.openWhileHosting ? 'true' : undefined}
+              class="sr-only"
+            />
+            {service.name}
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <div class="mt-6 flex items-center justify-between">
       <button type="button" data-prev class="min-h-12 min-w-12 rounded-lg border-2 border-brown/20 text-2xl disabled:opacity-30" aria-label="Previous month">‹</button>
       <h4 data-month-label class="font-heading text-[1.375rem] font-semibold" aria-live="polite"></h4>
       <button type="button" data-next class="min-h-12 min-w-12 rounded-lg border-2 border-brown/20 text-2xl disabled:opacity-30" aria-label="Next month">›</button>
@@ -50,7 +81,7 @@ const monthsAhead = 6;
 )}
 
 <script>
-  import { fetchBookedDays, dayKey, addDays } from '../lib/bookedDays';
+  import { fetchBusyDays, dayKey, addDays, type DayLevel } from '../lib/bookedDays';
 
   const root = document.getElementById('availability-calendar');
   if (root) setUpCalendar(root);
@@ -66,9 +97,27 @@ const monthsAhead = 6;
     const status = root.querySelector<HTMLElement>('[data-status]')!;
     const prev = root.querySelector<HTMLButtonElement>('[data-prev]')!;
     const next = root.querySelector<HTMLButtonElement>('[data-next]')!;
+    const choices = [...root.querySelectorAll<HTMLInputElement>('input[name="calendar-service"]')];
 
     let offset = 0; // months after the current one
-    let booked: Set<string> | null = null;
+    let busy: Map<string, DayLevel> | null = null;
+    let loaded = false;
+
+    function chosenService(): HTMLInputElement {
+      return choices.find((c) => c.checked) ?? choices[0];
+    }
+
+    /** Is this day taken for the service the visitor picked? */
+    function isBooked(day: string): boolean {
+      const level = busy!.get(day);
+      if (level === 'full') return true;
+      return level === 'home' && !chosenService().dataset.openWhileHosting;
+    }
+
+    function updateStatus() {
+      if (!loaded) return;
+      status.textContent = `Showing open days for ${chosenService().value.toLowerCase()}. Booked days are crossed out.`;
+    }
 
     function monthStart(n: number): string {
       const d = new Date(`${firstMonth}-01T00:00:00Z`);
@@ -100,7 +149,7 @@ const monthsAhead = 6;
       const name = date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'UTC' });
       let state = 'loading';
       if (day < today) state = 'past';
-      else if (booked) state = booked.has(day) ? 'booked' : 'open';
+      else if (busy) state = isBooked(day) ? 'booked' : 'open';
 
       const styles: Record<string, string> = {
         past: 'text-brown/30',
@@ -116,17 +165,21 @@ const monthsAhead = 6;
 
     prev.addEventListener('click', () => { offset--; render(); });
     next.addEventListener('click', () => { offset++; render(); });
+    for (const choice of choices) {
+      choice.addEventListener('change', () => { render(); updateStatus(); });
+    }
     render();
 
     try {
-      booked = await fetchBookedDays({
+      busy = await fetchBusyDays({
         calendarId,
         apiKey,
         timeZone,
         from: new Date(`${monthStart(0)}T00:00:00Z`),
         to: new Date(`${monthStart(monthCount)}T23:59:59Z`),
       });
-      status.textContent = 'Booked days are crossed out.';
+      loaded = true;
+      updateStatus();
     } catch (error) {
       console.error(error);
       status.textContent = "The calendar couldn't load right now. Send a request and we'll check your dates.";

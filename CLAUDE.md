@@ -36,7 +36,7 @@ npm run build    # static output in dist/
 - `src/layouts/BaseLayout.astro`: `<head>`, fonts, skip link, header and footer.
 - `src/components/`: `Hero`, `About`, `Services`, `Prices`, `Reviews`, `GoodToKnow`, `Booking` (which uses `AvailabilityCalendar` and `InquiryForm`), plus `Section` (shared wrapper with id, heading and intro) `Snapshot` (a photo shown as a print with a caption), `Paw` (small paw-print decoration) and `Puppy` (the drawn puppy peeking over a box; colours `fur` and `fur-dark` in the theme). Short editable lists (service descriptions, guest photos, booking steps) are plain arrays at the top of each component.
 - `src/assets/photos/`: photos from Weiping's Rover profile, resized and compressed at build time by Astro.
-- `src/lib/bookedDays.ts`: fetches the availability calendar and turns events into booked days.
+- `src/lib/bookedDays.ts`: fetches the availability calendar and works out how busy each day is (see **Availability calendar**).
 - `src/lib/csv.ts`: tiny CSV parser and `priceRows()` for the price sheet.
 - `src/data/prices.csv`: default prices (from Rover), shown until a Google Sheet is connected, and the template to import into that sheet.
 - `src/styles/global.css`: Tailwind import plus the theme in `@theme` (colors, fonts, shadow). Restyle by changing those tokens, not by hardcoding hex values in components. Shared `.btn`, `.btn-ghost` and `.field` classes live here too.
@@ -50,7 +50,15 @@ The owner must be able to change prices and services herself, with no code. So p
 
 ## Availability calendar
 
-`AvailabilityCalendar.astro` reads a **dedicated** Google Calendar ("Boarding availability"), not the owner's personal one, through the Google Calendar API with a browser API key. Any day with an event on it shows as booked; events set to "Free" are ignored. Only start/end times are requested, never titles. The calendar must be public; a dedicated calendar keeps her personal events private. If the env vars are missing, the section shows a "call us" message instead.
+`AvailabilityCalendar.astro` reads a **dedicated** Google Calendar ("Boarding availability"), not the owner's personal one, through the Google Calendar API with a browser API key. Only start/end times, colour and Free/Busy are requested, never titles. The calendar must be public; a dedicated calendar keeps her personal events private. If the env vars are missing, the section shows a "call us" message instead.
+
+The visitor first picks a service (radio buttons styled as large buttons), and each day shows as open or booked for that service. Weiping only records what she has booked; `bookedDays.ts` turns that into a level per day:
+
+- **Yellow ("Banana", colour id 5) event:** a dog is staying at her home (boarding or daycare). Boarding, daycare and house sitting are booked; dog walking and drop-in visits stay open.
+- **Any other event lasting 3 hours or more, or all day:** house sitting or a day off. Every service is booked. If a day has both kinds, this one wins.
+- **Ignored:** timed events under 3 hours (walks and drop-ins, so she can keep them on the calendar as reminders), events set to "Free", and cancelled events.
+
+Mistakes fail safe: a forgotten colour or a walk entered as all-day shows the day as booked, never open. Which services stay open while a dog is staying with her is the `services` list at the top of `AvailabilityCalendar.astro`.
 
 ## Booking request form
 
